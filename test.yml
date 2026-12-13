@@ -1,0 +1,18 @@
+name: env-if-semantics
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set env marker
+        run: echo "TEST_MARKER=1" >> "$GITHUB_ENV"
+      - name: Should be skipped if env visible in if
+        if: env.TEST_MARKER != '1'
+        run: echo "RESULT: env NOT visible in step if (step ran)"
+      - name: Should run if env visible in if
+        if: env.TEST_MARKER == '1'
+        run: echo "RESULT: env IS visible in step if (step ran)"
+      - name: Probe github context in if
+        if: github.event_name == 'workflow_dispatch'
+        run: echo "baseline sanity: github context works in if"
